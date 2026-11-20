@@ -19,7 +19,11 @@ type TrackingEvent =
   | "future_love_completed"
   | "future_love_upsell_clicked"
   | "compat_step"
-  | "cta_clicked";
+  | "cta_clicked"
+  | "bf_banner_click"
+  | "bf_page_view"
+  | "bf_bundle_click"
+  | "bf_checkout_start";
 
 type EventProperties = Record<string, string | number | boolean | null>;
 

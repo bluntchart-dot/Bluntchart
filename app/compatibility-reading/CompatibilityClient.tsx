@@ -7,6 +7,7 @@ import { track as vercelTrack } from "@vercel/analytics";
 import { track, identifyUser } from "@/lib/posthog";
 import LocationPicker from "@/components/LocationPicker";
 import type { SelectedLocation } from "@/components/LocationPicker";
+import CyberMondayBadge from "@/components/CyberMondayBadge";
 import {
   COMPAT_PRICE,
   COMPAT_CHECKOUT_URL,
@@ -441,6 +442,7 @@ export default function CompatibilityClient() {
             </p>
           </div>
 
+          <CyberMondayBadge />
           <ReadingForm formRef={formRef} />
 
           <div className="cr-hero-bottom">

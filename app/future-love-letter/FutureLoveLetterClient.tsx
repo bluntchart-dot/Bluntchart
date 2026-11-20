@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import CyberMondayBadge from "@/components/CyberMondayBadge";
 import { trackEvent } from "@/lib/future-love-letter/analytics";
 import type { FutureLoveResult } from "@/lib/future-love-letter/types";
 import Link from "next/link";
@@ -594,6 +595,7 @@ export default function FutureLoveLetterClient() {
       </div>
 
       <Hero onCta={scrollToForm} />
+      <CyberMondayBadge />
       <TeaseAndForm
         ref={formRef}
         form={form}

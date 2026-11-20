@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import LocationPicker from "@/components/LocationPicker";
+import CyberMondayBadge from "@/components/CyberMondayBadge";
 import { track, identifyUser } from "@/lib/posthog";
 import type { SelectedLocation } from "@/components/LocationPicker";
 
@@ -625,6 +626,8 @@ export default function BirthChartBookClient() {
           </div>
         </div>
       </section>
+
+      <CyberMondayBadge />
 
       {/* PRICING + FORM */}
       <section id="pricing" className="bcb-section" ref={formRef}>
