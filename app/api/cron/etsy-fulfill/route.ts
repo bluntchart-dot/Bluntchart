@@ -6,13 +6,55 @@ import { dbLog, dbError } from "@/lib/db/log";
 import { routeToGeneration } from "@/lib/pipeline/router";
 import { isTarotProduct } from "@/lib/premium/products/registry";
 import { sendEmail } from "@/lib/send-email";
-import { moonPhaseDeliveryMail } from "@/lib/email-templates";
+import { moonPhaseDeliveryMail, fullReadingDeliveryMail, loveLetterDeliveryMail } from "@/lib/email-templates";
 import { sendMessage } from "@/lib/etsy/client";
+import { generateLoveLetter } from "@/lib/future-love-letter/generate-letter";
+import { geocodeCity } from "@/lib/geocode-city";
+import { accessUrl } from "@/lib/products";
 import type { ReadingProduct } from "@/lib/premium/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
+
+async function deliverReading(row: {
+  buyer_email: string;
+  buyer_user_id: number;
+  delivery_url: string;
+  birth_data: { name?: string } | null;
+  raw_personalization?: Record<string, string>;
+}): Promise<{ emailSent: boolean; messageSent: boolean }> {
+  const firstName =
+    row.birth_data?.name?.split(/\s+/)[0] ??
+    (row.raw_personalization as Record<string, string> | undefined)?.name?.split(/\s+/)[0] ??
+    "there";
+  const deliveryUrl = row.delivery_url;
+
+  let emailSent = false;
+  if (row.buyer_email) {
+    const { subject, html, text } = fullReadingDeliveryMail({
+      firstName,
+      readingUrl: deliveryUrl,
+      cardUrl: deliveryUrl,
+    });
+    const result = await sendEmail({ to: row.buyer_email, subject, html, text });
+    emailSent = result.ok;
+    if (!result.ok) {
+      dbError("etsy-fulfill", "reading delivery email failed", result.error ?? "unknown");
+    }
+  }
+
+  let messageSent = false;
+  if (row.buyer_user_id) {
+    const msg = `Hi ${firstName}! Your reading is ready 🔮\n\nOpen it here:\n${deliveryUrl}\n\nThis link is yours forever — bookmark it or save this message.\n\nxx BluntChart`;
+    messageSent = await sendMessage(row.buyer_user_id, msg);
+    if (!messageSent) {
+      dbError("etsy-fulfill", "reading Etsy message failed", "sendMessage returned false");
+    }
+  }
+
+  return { emailSent, messageSent };
+}
 
 /**
  * Picks up one queued etsy_order per tick, runs it through the
@@ -173,6 +215,130 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    // ── Love letter: Gemini generation, geocode required ──
+    if (product === ("future-love-letter" as string)) {
+      if (!birthData?.name || !birthData?.dob || !birthData?.birth_time || !birthData?.birth_place) {
+        await supabase.from(DB.etsyOrders).update({
+          status: "error",
+          generation_error: "Missing birth data for love letter",
+          updated_at: new Date().toISOString(),
+        }).eq("id", row.id);
+
+        return NextResponse.json({ ok: false, elapsed_ms: Date.now() - startedAt, orderId: row.id, error: "Missing birth data for love letter" });
+      }
+
+      const geo = await geocodeCity(birthData.birth_place);
+      if (!geo) {
+        await supabase.from(DB.etsyOrders).update({
+          status: "error",
+          generation_error: `Geocode failed for: ${birthData.birth_place}`,
+          updated_at: new Date().toISOString(),
+        }).eq("id", row.id);
+
+        return NextResponse.json({ ok: false, elapsed_ms: Date.now() - startedAt, orderId: row.id, error: "Geocode failed" });
+      }
+
+      dbLog("etsy-fulfill", "love letter generation started", { orderId: row.id, name: birthData.name });
+
+      const letterResult = await generateLoveLetter({
+        name: birthData.name,
+        date: birthData.dob,
+        time: birthData.birth_time,
+        lat: geo.lat,
+        lng: geo.lng,
+        placeName: birthData.birth_place,
+        timezone: geo.timezone,
+      });
+
+      if (!letterResult.ok || !letterResult.letter) {
+        dbError("etsy-fulfill", "love letter generation failed", letterResult.error ?? "", { orderId: row.id });
+        await supabase.from(DB.etsyOrders).update({
+          status: "error",
+          generation_error: letterResult.error ?? "Love letter generation failed",
+          updated_at: new Date().toISOString(),
+        }).eq("id", row.id);
+
+        return NextResponse.json({ ok: false, elapsed_ms: Date.now() - startedAt, orderId: row.id, error: letterResult.error ?? "Love letter generation failed" });
+      }
+
+      const readingJson = {
+        letter: letterResult.letter,
+        shareableQuotes: letterResult.shareableQuotes ?? [],
+        meta: { name: birthData.name, dob: birthData.dob, birth_place: birthData.birth_place },
+      };
+
+      const { data: readingRow, error: readingError } = await supabase
+        .from(DB.readings)
+        .insert([{
+          birth_time: birthData.birth_time,
+          birth_place: birthData.birth_place,
+          reading_json: readingJson,
+          reading_status: "complete",
+          product_type: "future-love-letter",
+          order_source: "etsy",
+          access_token: row.access_token,
+        }])
+        .select("id")
+        .single();
+
+      if (readingError) {
+        dbError("etsy-fulfill", "love letter reading insert failed", readingError);
+        await supabase.from(DB.etsyOrders).update({
+          status: "error",
+          generation_error: "Love letter reading insert failed",
+          updated_at: new Date().toISOString(),
+        }).eq("id", row.id);
+
+        return NextResponse.json({ ok: false, elapsed_ms: Date.now() - startedAt, orderId: row.id, error: "Love letter reading insert failed" });
+      }
+
+      const deliveryUrl = accessUrl(row.access_token, "future-love-letter");
+
+      await supabase.from(DB.etsyOrders).update({
+        status: "complete",
+        reading_json: readingJson,
+        reading_id: readingRow?.id ?? null,
+        delivery_url: deliveryUrl,
+        updated_at: new Date().toISOString(),
+      }).eq("id", row.id);
+
+      let emailSent = false;
+      if (row.buyer_email) {
+        const tpl = loveLetterDeliveryMail({ firstName: birthData.name.split(/\s+/)[0], readingUrl: deliveryUrl });
+        const result = await sendEmail({ to: row.buyer_email, subject: tpl.subject, html: tpl.html, text: tpl.text });
+        emailSent = result.ok;
+        if (!result.ok) {
+          dbError("etsy-fulfill", "love letter delivery email failed", result.error ?? "unknown", { orderId: row.id });
+        }
+      }
+
+      let messageSent = false;
+      if (row.buyer_user_id) {
+        const msg = `Hi ${birthData.name.split(/\s+/)[0]}! Your love letter from the cosmos is ready 💌\n\nRead it here:\n${deliveryUrl}\n\nThis link is yours forever — bookmark it or save this message.\n\nxx BluntChart`;
+        messageSent = await sendMessage(row.buyer_user_id, msg);
+        if (!messageSent) {
+          dbError("etsy-fulfill", "love letter Etsy message failed", "sendMessage returned false", { orderId: row.id });
+        }
+      }
+
+      if (!emailSent && !messageSent) {
+        dbError("etsy-fulfill", "love letter all delivery channels failed", "", { orderId: row.id, deliveryUrl });
+      }
+
+      dbLog("etsy-fulfill", "love letter complete", { orderId: row.id, deliveryUrl, emailSent, messageSent });
+
+      return NextResponse.json({
+        ok: true,
+        elapsed_ms: Date.now() - startedAt,
+        orderId: row.id,
+        product,
+        status: "complete",
+        deliveryUrl,
+        emailSent,
+        messageSent,
+      });
+    }
+
     dbLog("etsy-fulfill", "starting generation", {
       orderId: row.id,
       product,
@@ -254,10 +420,14 @@ export async function GET(req: NextRequest) {
           })
           .eq("id", row.id);
 
+        const delivery = await deliverReading(row as any);
+
         dbLog("etsy-fulfill", "reading complete", {
           orderId: row.id,
           product,
           attempts: result.attempts,
+          emailSent: delivery.emailSent,
+          messageSent: delivery.messageSent,
         });
 
         return NextResponse.json({
@@ -268,6 +438,8 @@ export async function GET(req: NextRequest) {
           status: "complete",
           attempts: result.attempts,
           deliveryUrl: row.delivery_url,
+          emailSent: delivery.emailSent,
+          messageSent: delivery.messageSent,
         });
       }
 
@@ -344,10 +516,14 @@ export async function GET(req: NextRequest) {
           })
           .eq("id", row.id);
 
+        const premiumDelivery = await deliverReading(row as any);
+
         dbLog("etsy-fulfill", "premium reading complete", {
           orderId: row.id,
           product,
           dbProductType,
+          emailSent: premiumDelivery.emailSent,
+          messageSent: premiumDelivery.messageSent,
         });
 
         return NextResponse.json({
@@ -357,6 +533,8 @@ export async function GET(req: NextRequest) {
           product,
           status: "complete",
           deliveryUrl: row.delivery_url,
+          emailSent: premiumDelivery.emailSent,
+          messageSent: premiumDelivery.messageSent,
         });
       }
 

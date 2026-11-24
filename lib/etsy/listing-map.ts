@@ -16,9 +16,15 @@ export type MoonProductId = "a1" | "a2" | "b1" | "b2";
 export type ListingResolution =
   | { type: "product"; product: ReadingProduct }
   | { type: "bundle"; bundleId: string; products: readonly ReadingProduct[] }
-  | { type: "moon"; moonProduct: MoonProductId };
+  | { type: "moon"; moonProduct: MoonProductId }
+  | { type: "love-letter" };
 
 const ETSY_LISTING_MAP: Record<string, string> = {
+  // Reading products
+  "4620771893": "brutally-honest-reading",
+  "4620446623": "blind-reading",
+  "4554727898": "future-love-letter",
+
   // Moon products
   "4570776019": "moon:a1",
   "4571550208": "moon:a2",
@@ -31,6 +37,9 @@ export function resolveListingId(listingId: string | number): ListingResolution 
   if (!val) return null;
   if (val.startsWith("moon:")) {
     return { type: "moon", moonProduct: val.slice(5) as MoonProductId };
+  }
+  if (val === "future-love-letter") {
+    return { type: "love-letter" };
   }
   if (isBundle(val)) {
     const products = getBundleProducts(val);

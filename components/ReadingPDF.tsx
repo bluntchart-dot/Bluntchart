@@ -180,8 +180,8 @@ const s = StyleSheet.create({
     marginBottom: 8,
   },
   letterOpenerText: {
-    fontSize: 12.5,
-    lineHeight: 1.85,
+    fontSize: 14,
+    lineHeight: 1.8,
     color: INK,
     marginBottom: 10,
     fontFamily: "Times-Italic",
@@ -220,28 +220,28 @@ const s = StyleSheet.create({
     marginBottom: 10,
   },
   hook: {
-    fontSize: 17,
+    fontSize: 19,
     fontFamily: "Times-Bold",
     color: INK,
     lineHeight: 1.3,
     marginBottom: 14,
   },
   truth: {
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: "Times-Bold",
     color: INK,
     lineHeight: 1.3,
     marginBottom: 14,
   },
   body: {
-    fontSize: 12,
-    lineHeight: 1.75,
+    fontSize: 13.5,
+    lineHeight: 1.7,
     color: "#2a2436",
     marginBottom: 7,
     fontFamily: "Times-Roman",
   },
   reveal: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: "Times-Italic",
     color: MUTED,
     lineHeight: 1.6,
@@ -261,7 +261,7 @@ const s = StyleSheet.create({
     marginBottom: 4,
   },
   actionText: {
-    fontSize: 11,
+    fontSize: 12.5,
     color: INK,
     lineHeight: 1.6,
     fontFamily: "Times-Italic",
@@ -290,22 +290,46 @@ const s = StyleSheet.create({
     marginBottom: 24,
   },
 
+  /* ── Chart headline ── */
+  chartEyebrow: {
+    fontSize: 9,
+    letterSpacing: 4,
+    color: PURPLE,
+    fontFamily: "Helvetica-Bold",
+    textAlign: "center",
+    marginBottom: 8,
+  },
+  chartHeadline: {
+    fontSize: 36,
+    fontFamily: "Times-Bold",
+    color: INK,
+    textAlign: "center",
+    marginBottom: 6,
+  },
+  chartSubtitle: {
+    fontSize: 13,
+    fontFamily: "Times-Italic",
+    color: MUTED,
+    textAlign: "center",
+    marginBottom: 4,
+  },
+
   /* ── Chart info ── */
   placementRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 4,
+    paddingVertical: 3,
     borderBottomWidth: 0.5,
     borderBottomColor: "#ede8f5",
   },
   placementLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: "Helvetica-Bold",
     color: INK,
   },
   placementValue: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: "Helvetica",
     color: MUTED,
   },
@@ -386,33 +410,43 @@ export default function ReadingPDF({
         <Text style={s.coverFooter}>bluntchart.com</Text>
       </Page>
 
-      {/* ═══ NATAL CHART — 1 page: wheel + placements ═══ */}
+      {/* ═══ NATAL CHART — matches premium book layout ═══ */}
       {chart && (
-        <Page size="A4" style={s.page}>
-          <PageHeader section="YOUR NATAL CHART" />
-          <View style={{ alignItems: "center", marginTop: 4, marginBottom: 8 }}>
-            <PdfChartWheel chart={chart} size={240} />
+        <Page size="A4" style={{ ...s.page, paddingTop: 44, paddingBottom: 36 }}>
+          <Text style={s.chartEyebrow}>YOUR READING</Text>
+          <Text style={s.chartHeadline}>Your Natal Chart</Text>
+          <Text style={s.chartSubtitle}>The sky at the exact moment you arrived.</Text>
+
+          <View style={{ alignItems: "center", marginTop: 28, marginBottom: 10 }}>
+            <PdfChartWheel chart={chart} size={280} />
           </View>
 
-          <View style={{ marginTop: 4 }}>
+          <View style={{ marginTop: 2 }}>
             {chart.ascendant?.sign && (
               <View style={s.placementRow}>
                 <Text style={s.placementLabel}>Rising</Text>
-                <Text style={s.placementValue}>{chart.ascendant.sign} {Math.floor(chart.ascendant.degree)}°</Text>
+                <Text style={s.placementValue}>{chart.ascendant.sign} · {Math.floor(chart.ascendant.degree)}°</Text>
               </View>
             )}
-            {chart.planets.map((p, i) => (
+            {chart.planets.filter(p => !["North Node", "South Node", "Chiron"].includes(p.name)).map((p, i) => (
               <View key={i} style={s.placementRow}>
                 <Text style={s.placementLabel}>{p.name}</Text>
-                <Text style={s.placementValue}>{p.sign} {Math.floor(p.degree)}° · House {p.house}{p.retrograde ? " ℞" : ""}</Text>
+                <Text style={s.placementValue}>{p.sign} · {Math.floor(p.degree)}° · House {p.house}{p.retrograde ? " ℞" : ""}</Text>
               </View>
             ))}
             {chart.midheaven?.sign && (
               <View style={s.placementRow}>
                 <Text style={s.placementLabel}>Midheaven</Text>
-                <Text style={s.placementValue}>{chart.midheaven.sign} {Math.floor(chart.midheaven.degree)}°</Text>
+                <Text style={s.placementValue}>{chart.midheaven.sign} · {Math.floor(chart.midheaven.degree)}°</Text>
               </View>
             )}
+          </View>
+
+          <View style={{ marginTop: 12, paddingTop: 8, borderTopWidth: 0.5, borderTopColor: "#ede8f5" }}>
+            <Text style={{ fontSize: 7, fontFamily: "Helvetica", color: MUTED, textAlign: "center", lineHeight: 1.5 }}>
+              Planetary positions via Astronomy Engine — validated against NASA JPL Horizons & NOVAS{"\n"}
+              Tropical zodiac · Placidus houses · Sub-arc-second precision
+            </Text>
           </View>
 
           <View style={s.pageFooter}>
@@ -422,29 +456,21 @@ export default function ReadingPDF({
         </Page>
       )}
 
-      {/* ═══ LETTER OPENER + PREVIEW (white) ═══ */}
+      {/* ═══ READING CONTENT (continuous flow — no forced page breaks) ═══ */}
       <Page size="A4" style={s.page}>
-        <PageHeader section="YOUR READING" />
+        <PageHeader section={`FULL READING · ${paidInsights.length} INSIGHTS`} />
 
+        {/* Letter opener flows into insights */}
         {letterOpener && (
-          <View style={{ marginBottom: 24 }}>
+          <View style={{ marginBottom: 16 }}>
             {splitParagraphs(letterOpener).map((p, i) => (
               <Text key={i} style={s.letterOpenerText}>
                 {p}
               </Text>
             ))}
+            <View style={s.insightDivider} />
           </View>
         )}
-
-        <View style={s.pageFooter}>
-          <Text style={s.pageFooterText}>bluntchart.com</Text>
-          <Text style={s.pageFooterText}>{displayName}</Text>
-        </View>
-      </Page>
-
-      {/* ═══ PAID INSIGHTS (white, flowing naturally) ═══ */}
-      <Page size="A4" style={s.page}>
-        <PageHeader section={`FULL READING · ${paidInsights.length} INSIGHTS`} />
 
         {paidInsights.map((ins, i) => (
           <View key={i}>

@@ -193,38 +193,38 @@ const s = StyleSheet.create({
   cardImageRow: {
     flexDirection: "row",
     justifyContent: "center",
-    marginTop: 20,
-    marginBottom: 24,
+    marginTop: 16,
+    marginBottom: 20,
   },
   cardImageWrap: {
     alignItems: "center",
-    width: 140,
-    marginHorizontal: 8,
+    width: 155,
+    marginHorizontal: 6,
   },
   cardImage: {
-    width: 120,
-    borderRadius: 4,
+    width: 140,
+    borderRadius: 6,
   },
   cardImageReversed: {
-    width: 120,
-    borderRadius: 4,
+    width: 140,
+    borderRadius: 6,
     transform: "rotate(180deg)",
   },
   cardImageLabel: {
     fontSize: 8,
-    fontFamily: "Helvetica",
+    fontFamily: "Helvetica-Bold",
     color: MUTED,
     textAlign: "center",
     marginTop: 6,
   },
   singleCardImage: {
-    width: 160,
-    borderRadius: 4,
+    width: 200,
+    borderRadius: 6,
     marginBottom: 16,
   },
   singleCardImageReversed: {
-    width: 160,
-    borderRadius: 4,
+    width: 200,
+    borderRadius: 6,
     marginBottom: 16,
     transform: "rotate(180deg)",
   },
@@ -256,15 +256,15 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   body: {
-    fontSize: 12,
-    lineHeight: 1.75,
+    fontSize: 13.5,
+    lineHeight: 1.7,
     color: "#2a2436",
     marginBottom: 7,
     fontFamily: "Times-Roman",
   },
 
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: "Times-Bold",
     color: INK,
     marginTop: 20,
@@ -327,22 +327,46 @@ const s = StyleSheet.create({
     maxWidth: 360,
   },
 
+  /* ── Chart headline ── */
+  chartEyebrow: {
+    fontSize: 9,
+    letterSpacing: 4,
+    color: INDIGO,
+    fontFamily: "Helvetica-Bold",
+    textAlign: "center",
+    marginBottom: 8,
+  },
+  chartHeadline: {
+    fontSize: 36,
+    fontFamily: "Times-Bold",
+    color: INK,
+    textAlign: "center",
+    marginBottom: 6,
+  },
+  chartSubtitle: {
+    fontSize: 13,
+    fontFamily: "Times-Italic",
+    color: MUTED,
+    textAlign: "center",
+    marginBottom: 4,
+  },
+
   /* ── Chart info ── */
   placementRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 4,
+    paddingVertical: 3,
     borderBottomWidth: 0.5,
     borderBottomColor: "#ede8f5",
   },
   placementLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: "Helvetica-Bold",
     color: INK,
   },
   placementValue: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: "Helvetica",
     color: MUTED,
   },
@@ -381,7 +405,9 @@ function Footer({ name }: { name: string }) {
 function ThreeCardPages({ reading, name, drawnCards }: { reading: ThreeCardReading; name: string; drawnCards?: DrawnCardData[] }) {
   return (
     <Page size="A4" style={s.page}>
-      <PageHeader section="THREE CARD READING" />
+      <Text style={s.chartEyebrow}>YOUR CARDS</Text>
+      <Text style={s.chartHeadline}>Past. Present. Future.</Text>
+      <Text style={s.chartSubtitle}>The cards lay it all out — no sugarcoating.</Text>
 
       {drawnCards && drawnCards.length > 0 && (
         <View style={s.cardImageRow}>
@@ -392,7 +418,7 @@ function ThreeCardPages({ reading, name, drawnCards }: { reading: ThreeCardReadi
                 style={dc.orientation === "reversed" ? s.cardImageReversed : s.cardImage}
               />
               <Text style={s.cardImageLabel}>
-                {dc.card.name}{"\n"}{dc.orientation}
+                {dc.position ?? dc.card.name}{"\n"}{dc.orientation}
               </Text>
             </View>
           ))}
@@ -436,7 +462,9 @@ function YesNoPages({ reading, name, question, drawnCards }: { reading: YesNoRea
   const dc = drawnCards?.[0];
   return (
     <Page size="A4" style={s.page}>
-      <PageHeader section="YES / NO TAROT" />
+      <Text style={s.chartEyebrow}>YOUR CARD</Text>
+      <Text style={s.chartHeadline}>One Card. One Answer.</Text>
+      <Text style={s.chartSubtitle}>The universe doesn't do maybe.</Text>
 
       {question && (
         <View style={{ marginBottom: 20 }}>
@@ -606,33 +634,43 @@ export default function TarotReadingPDF({
         <Text style={s.coverFooter}>bluntchart.com</Text>
       </Page>
 
-      {/* Natal Chart — 1 page: wheel + placements */}
+      {/* Natal Chart — matches premium book layout */}
       {chart && (
-        <Page size="A4" style={s.page}>
-          <PageHeader section="YOUR NATAL CHART" />
-          <View style={{ alignItems: "center", marginTop: 4, marginBottom: 8 }}>
-            <PdfChartWheel chart={chart} size={240} />
+        <Page size="A4" style={{ ...s.page, paddingTop: 44, paddingBottom: 36 }}>
+          <Text style={s.chartEyebrow}>YOUR READING</Text>
+          <Text style={s.chartHeadline}>Your Natal Chart</Text>
+          <Text style={s.chartSubtitle}>The sky at the exact moment you arrived.</Text>
+
+          <View style={{ alignItems: "center", marginTop: 28, marginBottom: 10 }}>
+            <PdfChartWheel chart={chart} size={280} />
           </View>
 
-          <View style={{ marginTop: 4 }}>
+          <View style={{ marginTop: 2 }}>
             {chart.ascendant?.sign && (
               <View style={s.placementRow}>
                 <Text style={s.placementLabel}>Rising</Text>
-                <Text style={s.placementValue}>{chart.ascendant.sign} {Math.floor(chart.ascendant.degree)}°</Text>
+                <Text style={s.placementValue}>{chart.ascendant.sign} · {Math.floor(chart.ascendant.degree)}°</Text>
               </View>
             )}
-            {chart.planets.map((p, i) => (
+            {chart.planets.filter(p => !["North Node", "South Node", "Chiron"].includes(p.name)).map((p, i) => (
               <View key={i} style={s.placementRow}>
                 <Text style={s.placementLabel}>{p.name}</Text>
-                <Text style={s.placementValue}>{p.sign} {Math.floor(p.degree)}° · House {p.house}{p.retrograde ? " ℞" : ""}</Text>
+                <Text style={s.placementValue}>{p.sign} · {Math.floor(p.degree)}° · House {p.house}{p.retrograde ? " ℞" : ""}</Text>
               </View>
             ))}
             {chart.midheaven?.sign && (
               <View style={s.placementRow}>
                 <Text style={s.placementLabel}>Midheaven</Text>
-                <Text style={s.placementValue}>{chart.midheaven.sign} {Math.floor(chart.midheaven.degree)}°</Text>
+                <Text style={s.placementValue}>{chart.midheaven.sign} · {Math.floor(chart.midheaven.degree)}°</Text>
               </View>
             )}
+          </View>
+
+          <View style={{ marginTop: 12, paddingTop: 8, borderTopWidth: 0.5, borderTopColor: "#ede8f5" }}>
+            <Text style={{ fontSize: 7, fontFamily: "Helvetica", color: MUTED, textAlign: "center", lineHeight: 1.5 }}>
+              Planetary positions via Astronomy Engine — validated against NASA JPL Horizons & NOVAS{"\n"}
+              Tropical zodiac · Placidus houses · Sub-arc-second precision
+            </Text>
           </View>
           <Footer name={displayName} />
         </Page>

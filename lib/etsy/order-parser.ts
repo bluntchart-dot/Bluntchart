@@ -384,6 +384,23 @@ export function parseEtsyOrderOrBundle(receipt: EtsyReceipt): ParsedEtsyResult |
     }
   }
 
+  if (resolution.type === "love-letter") {
+    return {
+      type: "single",
+      order: {
+        receiptId: receipt.receipt_id,
+        buyerEmail: receipt.buyer_email,
+        buyerUserId: receipt.buyer_user_id,
+        product: "future-love-letter" as any,
+        listingId: tx.listing_id,
+        amountCents: priceCents,
+        birthData,
+        missingFields: missing,
+        rawPersonalization: rawFields,
+      },
+    };
+  }
+
   if (resolution.type === "bundle") {
     return {
       type: "bundle",
