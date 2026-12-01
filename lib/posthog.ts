@@ -23,7 +23,9 @@ type TrackingEvent =
   | "bf_banner_click"
   | "bf_page_view"
   | "bf_bundle_click"
-  | "bf_checkout_start";
+  | "bf_checkout_start"
+  | "ye_banner_view"
+  | "ye_banner_click";
 
 type EventProperties = Record<string, string | number | boolean | null>;
 
