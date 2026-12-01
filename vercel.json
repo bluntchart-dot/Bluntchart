@@ -1,12 +1,1 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/etsy-poll",
-      "schedule": "0 */6 * * *"
-    },
-    {
-      "path": "/api/cron/etsy-fulfill",
-      "schedule": "0 */6 * * *"
-    }
-  ]
-}
+{}
