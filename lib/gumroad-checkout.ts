@@ -20,6 +20,7 @@ export function buildGumroadCheckoutUrl(params: GumroadCheckoutParams): string {
   url.searchParams.set("wanted", "true");
   const email = params.email.trim().toLowerCase();
   if (email) url.searchParams.set("email", email);
+  url.searchParams.set("discount_code", "YEAREND50");
   return url.toString();
 }
 

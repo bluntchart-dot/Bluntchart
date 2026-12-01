@@ -170,8 +170,7 @@ export default function SiteFooter() {
             <div className="bcf-sec">
               <h4>Readings</h4>
               <ul>
-                <li><Link href="/in-depth-birth-chart" className="hl">In-Depth Reading · $24</Link></li>
-                <li><Link href="/in-depth-birth-chart" className="hl">In-Depth Reading · $24</Link></li>
+                <li><Link href="/in-depth-birth-chart" className="hl">In-Depth Reading · $12 (50% off)</Link></li>
                 <li><Link href="/#waitlist">Compatibility · Soon</Link></li>
                 <li><Link href="/#waitlist">Year Ahead · Soon</Link></li>
                 <li><Link href="/#waitlist">Gift a Reading · Soon</Link></li>

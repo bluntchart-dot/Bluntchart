@@ -570,7 +570,7 @@ export default function FutureLoveLetterClient() {
       <div className="fll-promo-banner">
         <div className="fll-promo-inner">
           <div className="fll-promo-scroll">
-            <span className="fll-promo-badge">LAUNCH OFFER</span>
+            <span className="fll-promo-badge">YEAR-END SALE</span>
             <span className="fll-promo-text">
               <span className="fll-promo-highlight">50% off</span> &mdash; your future husband won&rsquo;t wait forever
             </span>
@@ -580,7 +580,7 @@ export default function FutureLoveLetterClient() {
               READ IT NOW &rarr;
             </button>
             <span className="fll-promo-dup" aria-hidden="true">
-              <span className="fll-promo-badge">LAUNCH OFFER</span>
+              <span className="fll-promo-badge">YEAR-END SALE</span>
               <span className="fll-promo-text">
                 <span className="fll-promo-highlight">50% off</span> &mdash; your future husband won&rsquo;t wait forever
               </span>

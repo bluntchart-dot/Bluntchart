@@ -58,7 +58,7 @@ const productJsonLd = {
   brand: { "@type": "Brand", name: "BluntChart" },
   offers: {
     "@type": "Offer",
-    price: "24",
+    price: "12",
     priceCurrency: "USD",
     availability: "https://schema.org/InStock",
     url: "https://bluntchart.com/in-depth-birth-chart",

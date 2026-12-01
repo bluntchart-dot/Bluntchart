@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import LocationPicker from "@/components/LocationPicker";
-import CyberMondayBadge from "@/components/CyberMondayBadge";
+import YearEndSaleBadge from "@/components/YearEndSaleBadge";
 import { track, identifyUser } from "@/lib/posthog";
 import type { SelectedLocation } from "@/components/LocationPicker";
 
@@ -251,7 +251,7 @@ function QuestionPicker({ scrollToForm }: { scrollToForm: () => void }) {
                 8 chapters. 40+ pages. Every answer built from your exact birth chart.
               </span>
               <button className="bcb-btn bcb-btn-gold" style={{ padding: "12px 24px", fontSize: 14 }} onClick={scrollToForm}>
-                Get my reading — $24 →
+                Get my reading — $12 (50% off) →
               </button>
             </div>
           </div>
@@ -473,7 +473,7 @@ export default function BirthChartBookClient() {
                 <span className="bcb-proof-item"><span className="bcb-proof-icon" style={{ color: "#4CAF50" }}>⚡</span> Ready in under 10 minutes</span>
               </div>
               <div className="bcb-hero-price">
-                $24 <span className="bcb-price-tag">one-time payment · yours forever</span>
+                <span className="bcb-hero-price-old" style={{ textDecoration:"line-through", opacity:0.4, fontSize:"0.6em", marginRight:6 }}>$24</span>$12 <span className="bcb-price-tag">50% off · Year-End Sale · no code needed</span>
               </div>
               <div className="bcb-hero-ctas">
                 <button className="bcb-btn bcb-btn-gold" onClick={scrollToForm}>Get my birth chart reading →</button>
@@ -627,7 +627,7 @@ export default function BirthChartBookClient() {
         </div>
       </section>
 
-      <CyberMondayBadge />
+      <YearEndSaleBadge />
 
       {/* PRICING + FORM */}
       <section id="pricing" className="bcb-section" ref={formRef}>
@@ -721,7 +721,7 @@ export default function BirthChartBookClient() {
                   style={{ width: "100%", fontSize: 16, padding: "18px", marginTop: 8 }}
                   disabled={stage === "submitting"}
                 >
-                  {stage === "submitting" ? "Saving birth details..." : "Continue to payment — $24 →"}
+                  {stage === "submitting" ? "Saving birth details..." : "Continue to payment — $12 (50% off) →"}
                 </button>
                 <div style={{ textAlign: "center", marginTop: 12, fontSize: 13, color: "rgba(240,233,220,0.4)" }}>
                   🔒 Your data is only used to generate your reading.
@@ -730,14 +730,15 @@ export default function BirthChartBookClient() {
             </div>
           ) : (
             <div className="bcb-pricing-card" style={{ textAlign: "center" }}>
-              <div className="bcb-pricing-badge">One-time purchase</div>
+              <div className="bcb-pricing-badge" style={{ background:"linear-gradient(135deg,rgba(240,184,74,0.2),rgba(212,83,126,0.15))", color:"#F0B84A", borderColor:"rgba(240,184,74,0.3)" }}>✦ 50% OFF — YEAR-END SALE</div>
               <div className="bcb-pricing-product">In-Depth Birth Chart Reading</div>
               <div className="bcb-pricing-tagline">8 chapters. 40+ pages of personalized natal chart analysis. Birth chart + current astrology transits.</div>
               <div className="bcb-price-big">
+                <span className="bcb-price-struck">$24</span>
                 <span className="bcb-price-sym">$</span>
-                <span className="bcb-price-num">24</span>
+                <span className="bcb-price-num">12</span>
               </div>
-              <div className="bcb-price-once">one-time · no subscription · yours forever</div>
+              <div className="bcb-price-once">one-time · no code needed — price already reduced · yours forever</div>
               <div className="bcb-price-includes">
                 <div className="bcb-price-inc-label">What you get</div>
                 <div className="bcb-price-inc-item"><span className="bcb-inc-check">✦</span> 5 chapters of natal chart analysis (who you are, career, love, money, growth)</div>
@@ -749,7 +750,7 @@ export default function BirthChartBookClient() {
                 <div className="bcb-price-inc-item"><span className="bcb-inc-check">✓</span> Lifetime access · no account needed</div>
               </div>
               <button className="bcb-btn bcb-btn-gold" style={{ width: "100%", fontSize: 16, padding: "18px" }} onClick={scrollToForm}>
-                Get my birth chart reading — $24 →
+                Get my birth chart reading — $12 (50% off) →
               </button>
               <div style={{ marginTop: 14, fontSize: 13, color: "rgba(240,233,220,0.4)" }}>
                 🔒 All sales final. We fix any delivery issue.
@@ -782,8 +783,9 @@ export default function BirthChartBookClient() {
           </h2>
           <p className="bcb-final-sub">8 chapters. 40+ pages. Every planet, every house, every transit — personalized birth chart analysis built from the exact minute you were born.</p>
           <div className="bcb-final-price">
-            <span style={{ color: "var(--bcb-gold)" }}>$24</span>{" "}
-            · one-time payment · ready in minutes
+            <s style={{ opacity:0.35, fontSize:"0.6em" }}>$24</s>{" "}
+            <span style={{ color: "var(--bcb-gold)" }}>$12</span>{" "}
+            · 50% off Year-End Sale · no code needed
           </div>
           <button className="bcb-btn bcb-btn-gold" style={{ fontSize: 16, padding: "18px 48px" }} onClick={scrollToForm}>
             Get my birth chart reading →

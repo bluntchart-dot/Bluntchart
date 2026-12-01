@@ -184,7 +184,7 @@ const TeaseAndForm = forwardRef<HTMLDivElement, Props>(function TeaseAndForm(
               <p>
                 <span className="fll-price-old">$9.99</span>{" "}
                 <span className="fll-price-now">$4.99</span>{" "}
-                &mdash; launch offer
+                &mdash; 50% off year-end sale
               </p>
               <p className="fll-dim">
                 Emotional consequences are between you and your birth

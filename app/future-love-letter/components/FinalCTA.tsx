@@ -31,7 +31,7 @@ export default function FinalCTA({ onCta }: Props) {
       <p className="fll-cta-micro">
         <span className="fll-price-old">$9.99</span>{" "}
         <span className="fll-price-now">$4.99</span>{" "}
-        &mdash; launch price
+        &mdash; 50% off year-end sale
       </p>
     </section>
   );

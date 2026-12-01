@@ -49,9 +49,9 @@ const REVEALS = [
 ];
 
 const UPCOMING = [
-  { badge: "Coming Soon", title: "Compatibility Reading", desc: "You and a partner, friend, or situationship. Brutally honest about the real tension points and why you keep having the same fight.", price: "$24" },
-  { badge: "Coming Soon", title: "Year Ahead Reading", desc: "What your chart says about the next 12 months. Love, money, career, major turning points.", price: "$18" },
-  { badge: "Coming Soon", title: "Gift a Reading", desc: "Buy for someone else. Birthday, bachelorette, just because. Delivered to their email with a gift message.", price: "$15" },
+  { badge: "Coming Soon", title: "Compatibility Reading", desc: "You and a partner, friend, or situationship. Brutally honest about the real tension points and why you keep having the same fight.", price: "$12" },
+  { badge: "Coming Soon", title: "Year Ahead Reading", desc: "What your chart says about the next 12 months. Love, money, career, major turning points.", price: "$9" },
+  { badge: "Coming Soon", title: "Gift a Reading", desc: "Buy for someone else. Birthday, bachelorette, just because. Delivered to their email with a gift message.", price: "$7.50" },
 ];
 
 const COMPARISON = [
@@ -820,6 +820,9 @@ export default function HomePage() {
               <Image src="/mascot.png" alt="BluntChart cosmic cat mascot" width={130} height={130} priority
                 style={{ margin:"0 auto", filter:"drop-shadow(0 0 30px rgba(107,47,212,.35))" }}/>
             </div>
+            <div style={{ display:"inline-block", background:"linear-gradient(135deg,rgba(240,184,74,0.15),rgba(212,83,126,0.1))", border:"1px solid rgba(240,184,74,0.35)", borderRadius:100, padding:"6px 18px", fontSize:".78rem", fontWeight:800, letterSpacing:".1em", textTransform:"uppercase" as const, color:"#F0B84A", marginBottom:16, animation:"fadeUp .6s ease both" }}>
+              50% OFF — YEAR-END SALE
+            </div>
             <div className="ey">✦ Brutally honest birth chart readings</div>
             <h1>Your chart already knows<br/><em>why you&apos;re like this.</em></h1>
             <p className="hsh">It&apos;s time you did too.</p>
@@ -829,7 +832,7 @@ export default function HomePage() {
               <a className="bs" href="#reveals">See What We Reveal ↓</a>
             </div>
             <div className="htr">
-              <span><strong>$15</strong>&nbsp;one-time. No subscription.</span>
+              <span><s style={{ opacity:0.4 }}>$15</s> <strong style={{ color:"#F0B84A" }}>$7.50</strong>&nbsp;one-time. No subscription.</span>
               <span className="dot"/>
               <span>Real chart calculation</span>
               <span className="dot"/>
@@ -912,11 +915,11 @@ export default function HomePage() {
           <p className="sub">Pay once, get your reading. Delivered to your email instantly, yours forever.</p>
           <div className="price-main" style={{ maxWidth:560, marginTop:48 }}>
             <div style={{ position:"relative", zIndex:1 }}>
-              <div className="price-badge-main">⭐ Most Popular</div>
+              <div className="price-badge-main">✦ 50% OFF — YEAR-END SALE</div>
               <div className="price-title">Full Birth Chart Reading</div>
               <p className="price-desc">10 brutally honest insights across all your planets, houses, and key life areas. Emailed to you the moment payment goes through.</p>
-              <div className="price-num">$15</div>
-              <p className="price-sub">One-time · Emailed instantly · Yours forever</p>
+              <div className="price-num"><s style={{ opacity:0.35, fontSize:"0.6em" }}>$15</s> $7.50</div>
+              <p className="price-sub">One-time · No code needed — price already reduced · Yours forever</p>
               <ul className="price-includes">
                 <li>1 free discovery before you pay (no card required)</li>
                 <li>10 complete paid insights plus natal chart wheel + share card in your inbox</li>
@@ -930,11 +933,11 @@ export default function HomePage() {
           </div>
           <div className="price-main" style={{ maxWidth:560, marginTop:32 }}>
             <div style={{ position:"relative", zIndex:1 }}>
-              <div className="price-badge-main" style={{ background:"linear-gradient(135deg, #6b2fd4, #d4537e)" }}>✦ NEW</div>
+              <div className="price-badge-main">✦ 50% OFF — YEAR-END SALE</div>
               <div className="price-title">In-Depth Birth Chart Book</div>
               <p className="price-desc">10 chapters across 2 parts. Every planet, every house, every aspect — written in the same brutally honest voice, but nothing left unsaid.</p>
-              <div className="price-num"><s style={{ opacity:0.4, fontSize:"0.6em" }}>$29</s> $24</div>
-              <p className="price-sub">One-time · Delivered in minutes · Yours forever</p>
+              <div className="price-num"><s style={{ opacity:0.35, fontSize:"0.6em" }}>$24</s> $12</div>
+              <p className="price-sub">One-time · No code needed — price already reduced · Yours forever</p>
               <ul className="price-includes">
                 <li>10 chapters across transits + natal chart</li>
                 <li>Covers career, love, emotional patterns, purpose, current transits and more</li>

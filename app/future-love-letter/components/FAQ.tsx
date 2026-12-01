@@ -21,7 +21,7 @@ const ITEMS = [
   },
   {
     q: "How much does it cost?",
-    a: "The Future Love Letter is $4.99 during our launch period (50% off the regular $9.99 price). You fill in your birth details, pay once, and receive your full personalized letter via email — no subscription, no hidden fees.",
+    a: "The Future Love Letter is $4.99 during our Year-End Sale (50% off the regular $9.99 price). You fill in your birth details, pay once, and receive your full personalized letter via email — no subscription, no hidden fees.",
   },
   {
     q: "Why do you need my exact birth time?",

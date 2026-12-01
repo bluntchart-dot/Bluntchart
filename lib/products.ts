@@ -196,6 +196,8 @@ export function accessUrl(accessToken: string, type: ProductType): string {
   return `${SITE_URL}${product.accessPath}?token=${encodeURIComponent(accessToken)}`;
 }
 
+const ACTIVE_DISCOUNT_CODE = "YEAREND50";
+
 export function buildCheckoutUrl(
   type: ProductType,
   params: { email: string; sessionId: string }
@@ -207,6 +209,9 @@ export function buildCheckoutUrl(
   if (email) url.searchParams.set("email", email);
   url.searchParams.set("custom_fields[session_id]", params.sessionId);
   url.searchParams.set("session_id", params.sessionId);
+  if (ACTIVE_DISCOUNT_CODE) {
+    url.searchParams.set("discount_code", ACTIVE_DISCOUNT_CODE);
+  }
   const returnUrl = `${SITE_URL}/checkout/complete?session_id=${encodeURIComponent(params.sessionId)}`;
   url.searchParams.set("redirect_url", returnUrl);
   url.searchParams.set("return_url", returnUrl);
