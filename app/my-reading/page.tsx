@@ -274,10 +274,19 @@ function MyReadingContent() {
   */
   const lines = rawCard?.lines as string[] | undefined;
 
+  /* The personalised flex line is what the card displays. Legacy-shaped
+     readings keep the original card under shareCardV2, so check both. */
+  const cardV2 = reading?.shareCardV2 as Record<string, unknown> | undefined;
+  const flexLine =
+    (rawCard?.flexLine as string | undefined) ||
+    (cardV2?.flexLine as string | undefined) ||
+    undefined;
+
   const shareCardProps: ShareCardData | null =
     rawCard && resolvedName
       ? {
           name: resolvedName,
+          flexLine,
           keyword: (rawCard.keyword as string) ?? "",
           line1: (rawCard.line1 as string) ?? lines?.[0] ?? "",
           line2: (rawCard.line2 as string) ?? lines?.[1] ?? "",
