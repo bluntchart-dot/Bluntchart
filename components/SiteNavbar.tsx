@@ -26,7 +26,7 @@ export default function SiteNavbar() {
   return (
     <>
       <style>{`
-        .sn{position:fixed;top:var(--top-banner-h,0px);left:0;right:0;z-index:100;padding:14px 0;transition:top .2s ease,background .3s,border-color .3s}
+        .sn{position:relative;z-index:2;padding:14px 0;transition:background .3s,border-color .3s}
         .sn.menu-open{z-index:250}
         .sn.on{background:rgba(9,9,15,.94);border-bottom:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
         .sn-i{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between}

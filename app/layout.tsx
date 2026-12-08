@@ -71,8 +71,10 @@ export default function RootLayout({
       >
         <Suspense fallback={null}>
           <PostHogProvider>
-            <YearEndSaleBanner />
-            <SiteNavbar />
+            <div style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 200 }}>
+              <YearEndSaleBanner />
+              <SiteNavbar />
+            </div>
             {children}
             <SiteFooter />
             <SocialProofToast />

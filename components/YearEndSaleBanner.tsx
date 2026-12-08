@@ -111,7 +111,7 @@ export default function YearEndSaleBanner() {
   return (
     <>
       <style>{`
-        .ye-ban{position:fixed;top:0;left:0;right:0;z-index:200;background:linear-gradient(90deg,#1a0a08,#2e1218,#1a0a08);border-bottom:1px solid rgba(240,184,74,0.2);padding:0;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow:hidden;height:42px}
+        .ye-ban{position:relative;z-index:1;background:linear-gradient(90deg,#1a0a08,#2e1218,#1a0a08);border-bottom:1px solid rgba(240,184,74,0.2);padding:0;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow:hidden;height:42px}
         .ye-ban-inner{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;padding:0 48px 0 16px;height:100%}
         .ye-ban-msg{font-size:.82rem;color:rgba(232,228,240,0.9);font-weight:500;transition:opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .ye-ban-msg strong{color:#F0B84A;font-weight:700}
