@@ -26,7 +26,8 @@ export default function SiteNavbar() {
   return (
     <>
       <style>{`
-        .sn{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 0;transition:all .3s}
+        .sn{position:fixed;top:var(--top-banner-h,0px);left:0;right:0;z-index:100;padding:14px 0;transition:top .2s ease,background .3s,border-color .3s}
+        .sn.menu-open{z-index:250}
         .sn.on{background:rgba(9,9,15,.94);border-bottom:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
         .sn-i{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
         .sn-logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
@@ -43,14 +44,14 @@ export default function SiteNavbar() {
         .sn-ham-l.open:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
         @media(max-width:768px){
           .sn-ham{display:flex}
-          .sn-links{display:none;position:fixed;top:0;left:0;right:0;bottom:0;flex-direction:column;background:rgba(9,9,15,.98);padding:80px 24px 40px;gap:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+          .sn-links{display:none;position:fixed;top:0;left:0;right:0;bottom:0;flex-direction:column;background:rgba(9,9,15,.98);padding:calc(80px + var(--top-banner-h,0px)) 24px 40px;gap:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
           .sn-links.open{display:flex}
           .sn-links a{font-size:1rem;padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.06);display:block;width:100%}
           .sn-links a:last-child{border-bottom:none}
           .sn-cta{text-align:center;margin-top:8px;border:1px solid rgba(240,184,74,0.25);padding:14px;border-radius:8px;background:rgba(240,184,74,0.06)}
         }
       `}</style>
-      <nav className={`sn${scrolled ? " on" : ""}`}>
+      <nav className={`sn${scrolled && !menuOpen ? " on" : ""}${menuOpen ? " menu-open" : ""}`}>
         <div className="sn-i">
           <Link href="/" className="sn-logo">
             <Image src="/mascot.png" alt="BluntChart" width={30} height={30} style={{ borderRadius: "50%" }} />

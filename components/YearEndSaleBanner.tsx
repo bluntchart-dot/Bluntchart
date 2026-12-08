@@ -77,6 +77,17 @@ export default function YearEndSaleBanner() {
   }, []);
 
   useEffect(() => {
+    if (visible) {
+      document.documentElement.style.setProperty("--top-banner-h", "42px");
+    } else {
+      document.documentElement.style.removeProperty("--top-banner-h");
+    }
+    return () => {
+      document.documentElement.style.removeProperty("--top-banner-h");
+    };
+  }, [visible]);
+
+  useEffect(() => {
     if (!visible) return;
     rotRef.current = setInterval(() => {
       setFade(false);
