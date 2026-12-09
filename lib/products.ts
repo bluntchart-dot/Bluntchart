@@ -12,6 +12,11 @@ export interface ProductConfig {
   accessPath: string;
   /** Whether this product has a live purchase flow (form → checkout → webhook → delivery). */
   hasCheckoutFlow: boolean;
+  /**
+   * Gumroad discount code put in the checkout PATH (/l/<permalink>/<code>), which
+   * Gumroad actually applies. The ?discount_code= query param is ignored by Gumroad.
+   */
+  gumroadOfferCode?: { code: string; until: string };
 }
 
 const PRODUCTS: Record<string, ProductConfig> = {
@@ -159,8 +164,11 @@ const PRODUCTS: Record<string, ProductConfig> = {
     priceDollars: "4.99", priceCents: 499, accessPath: "/my-reading", hasCheckoutFlow: false,
   },
   "blind-reading": {
-    type: "blind-reading", gumroadPermalink: "", gumroadCheckoutUrl: "",
-    priceDollars: "3.99", priceCents: 399, accessPath: "/my-reading", hasCheckoutFlow: false,
+    type: "blind-reading", gumroadPermalink: "enrdr",
+    gumroadCheckoutUrl: "https://bluntchart.gumroad.com/l/enrdr",
+    // Gumroad list price $7. Year-End sale price (YEAREND50 applied at checkout): $3.50.
+    priceDollars: "3.50", priceCents: 350, accessPath: "/my-reading", hasCheckoutFlow: true,
+    gumroadOfferCode: { code: "YEAREND50", until: "2027-01-01T00:00:00-05:00" },
   },
   "situationship-reality-check": {
     type: "situationship-reality-check", gumroadPermalink: "", gumroadCheckoutUrl: "",
@@ -204,6 +212,10 @@ export function buildCheckoutUrl(
 ): string {
   const product = getProduct(type);
   const url = new URL(product.gumroadCheckoutUrl);
+  const offer = product.gumroadOfferCode;
+  if (offer && Date.now() < Date.parse(offer.until)) {
+    url.pathname = `${url.pathname.replace(/\/$/, "")}/${encodeURIComponent(offer.code)}`;
+  }
   url.searchParams.set("wanted", "true");
   const email = params.email.trim().toLowerCase();
   if (email) url.searchParams.set("email", email);

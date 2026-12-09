@@ -175,6 +175,7 @@ export default function SiteFooter() {
                 <li><Link href="/#waitlist">Year Ahead · Soon</Link></li>
                 <li><Link href="/#waitlist">Gift a Reading · Soon</Link></li>
                 <li><Link href="/future-love-letter">Love-letter</Link></li>
+                <li><Link href="/blind-tarot-reading" className="hl">Blind Tarot Reading · $3.50 (50% off)</Link></li>
               </ul>
             </div>
             <div className="bcf-sec">

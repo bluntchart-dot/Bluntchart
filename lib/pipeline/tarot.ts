@@ -51,6 +51,8 @@ export interface TarotPipelineInput {
   seed: string;
   question?: string;
   customerName?: string;
+  /** Cards already revealed to the customer (first positions), e.g. blind-reading free flips. */
+  fixedCards?: readonly { id: string; orientation?: "upright" | "reversed" }[];
 }
 
 export interface TarotPipelineResult {
@@ -178,6 +180,7 @@ export async function runTarotPipeline(
       majorOnly: config.majorOnly,
       allowReversed: config.allowReversed ?? true,
       positions: spread.positions.map((p) => p.label),
+      fixed: input.fixedCards,
     });
   }
 

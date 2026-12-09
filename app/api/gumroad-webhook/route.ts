@@ -31,7 +31,10 @@ import {
   loveLetterConfirmationMail,
   loveLetterDeliveryMail,
   loveLetterReviewMail,
+  blindReadingDeliveryMail,
 } from "@/lib/email-templates";
+import { parseBlindPreview } from "@/lib/blind-reading";
+import { routeToGeneration } from "@/lib/pipeline/router";
 
 function isPaidStatus(status: string | null | undefined): boolean {
   return (status ?? "").trim().toLowerCase() === "paid";
@@ -132,7 +135,9 @@ export async function POST(req: Request) {
       return Response.json({ error: leadError }, { status: 500 });
     }
 
-    if (!lead || !lead.birth_time || !lead.dob) {
+    // Blind tarot readings need no birth data: only the lead row itself.
+    const needsBirthData = lead?.product_type !== "blind-reading";
+    if (!lead || (needsBirthData && (!lead.birth_time || !lead.dob))) {
       dbError(scope, "FULFILLMENT STOPPED — no lead found for purchaser", "", {
         email,
         sessionId,
@@ -197,6 +202,80 @@ export async function POST(req: Request) {
     );
 
     const firstName = lead.name.split(" ")[0] || lead.name;
+
+    // ═══════════════════════════════════════════════════════════════════
+    // BLIND TAROT PATH — synchronous, built around the two free cards the
+    // buyer flipped on /blind-tarot-reading (saved in preview_json on pay click)
+    // ═══════════════════════════════════════════════════════════════════
+    if (productType === "blind-reading") {
+      if (gumroadPaymentId) {
+        const { data: existingSale } = await supabase
+          .from(DB.payments)
+          .select("id, access_token, payment_status")
+          .eq("gumroad_payment_id", gumroadPaymentId)
+          .maybeSingle();
+
+        if (existingSale && isPaidStatus(existingSale.payment_status) && existingSale.access_token) {
+          const url = accessUrl(existingSale.access_token, "blind-reading");
+          dbLog(scope, "blind reading already fulfilled — duplicate webhook", { email, accessUrl: url });
+          return Response.json({ success: true, accessUrl: url, duplicate: true });
+        }
+      }
+
+      const preview = parseBlindPreview(lead.preview_json);
+      if (!preview) {
+        // Still fulfil: draw all three cards fresh rather than leave a paid buyer empty-handed.
+        dbError(scope, "blind reading: saved cards missing, drawing all three", "", { email, sessionId });
+      }
+
+      dbLog(scope, "blind reading generation started", {
+        email,
+        cards: preview?.cards.map((c) => c.id).join(",") ?? "none",
+      });
+
+      const result = await routeToGeneration({
+        product: "blind-reading",
+        tarot: {
+          seed: gumroadPaymentId || sessionId || email,
+          customerName: firstName,
+          fixedCards: preview?.cards.map((c) => ({ id: c.id, orientation: "upright" as const })),
+        },
+      });
+
+      if (result.tier !== "tarot" || !result.ok || !result.reading) {
+        dbError(scope, "blind reading generation failed", "error" in result ? result.error ?? "" : "", { email });
+        await markPaymentFailed(supabase, email, gumroadPaymentId, sessionId);
+        return Response.json({ error: "Reading generation failed" }, { status: 500 });
+      }
+
+      const fulfilled = await fulfillPaidOrder(supabase, {
+        email,
+        gumroadPaymentId,
+        amountCents,
+        sessionId,
+        productType: "blind-reading",
+        lead,
+        readingJson: { ...result.reading, _drawnCards: result.cards },
+      });
+
+      if (!fulfilled.ok || !fulfilled.accessToken) {
+        dbError(scope, "blind reading fulfillment failed", fulfilled.error ?? "", { email });
+        return Response.json({ error: fulfilled.error ?? "Fulfillment failed" }, { status: 500 });
+      }
+
+      const readingUrl = accessUrl(fulfilled.accessToken, "blind-reading");
+      dbLog(scope, "blind reading saved", { email, readingId: fulfilled.readingId, accessUrl: readingUrl });
+
+      try {
+        const tpl = blindReadingDeliveryMail({ firstName, readingUrl });
+        await sendEmail({ to: email, subject: tpl.subject, html: tpl.html, text: tpl.text });
+        dbLog(scope, "blind reading delivery email sent", { email });
+      } catch (mailErr) {
+        dbError(scope, "blind reading delivery email failed (non-fatal)", mailErr, { email });
+      }
+
+      return Response.json({ success: true, accessUrl: readingUrl, reading_url: readingUrl });
+    }
 
     // ═══════════════════════════════════════════════════════════════════
     // BOOK PATH — async queue (new architecture)

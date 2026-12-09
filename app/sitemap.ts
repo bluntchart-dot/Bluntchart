@@ -27,6 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.95,
     },
+    {
+      url: `${BASE_URL}/blind-tarot-reading`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
 
     // ── Free tool pages ──
     {

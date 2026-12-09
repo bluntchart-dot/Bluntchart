@@ -241,6 +241,37 @@ xx`;
   return tagEmailLinks({ subject, text, html }, "full_reading_delivery");
 }
 
+/** Blind tarot reading delivery: tarot wording, no chart / birth-date talk. */
+export function blindReadingDeliveryMail({ firstName, readingUrl }: BaseVars): EmailTemplate {
+  const url = readingUrl ?? "https://bluntchart.com";
+  const subject = `${firstName}, your third card is turned over 🔮`;
+
+  const text = `${firstName},
+
+Okay, it's ready.
+
+Your two free cards are in there, plus the third one you couldn't see: what's coming.
+All three are read properly, with how they connect and one honest piece of advice.
+
+Open your reading:
+${url}
+
+This link is yours forever, so bookmark it.
+
+xx`;
+
+  const html = wrap(`
+    <p style="font-size:18px;line-height:1.8;margin:0 0 14px;">${esc(firstName)},</p>
+    <p style="font-size:16px;line-height:1.9;margin:0 0 14px;">Okay, it's ready.</p>
+    <p style="font-size:16px;line-height:1.9;margin:0 0 14px;">Your two free cards are in there, plus the third one you couldn't see: <strong>what's coming</strong>. All three are read properly, with how they connect and one honest piece of advice.</p>
+    ${button(url, "Turn over my third card →")}
+    <p style="font-size:14px;line-height:1.8;margin:18px 0 0;color:rgba(232,228,240,0.6);">This link is yours forever, so bookmark it.</p>
+    <p style="font-size:14px;line-height:1.8;margin:0;">xx</p>
+  `);
+
+  return tagEmailLinks({ subject, text, html }, "blind_reading_delivery");
+}
+
 export function shareReminderOneMail({ firstName, cardUrl }: BaseVars): EmailTemplate {
   const subject = `${firstName}, flex your card now 👀`;
 

@@ -67,6 +67,7 @@ export default function SiteNavbar() {
             <li><Link href="/free-birth-chart-readings" onClick={() => setMenuOpen(false)}>How It Works</Link></li>
             <li><Link href="/zodiac-signs" onClick={() => setMenuOpen(false)}>Zodiac Signs</Link></li>
             <li><Link href="/future-love-letter" onClick={() => setMenuOpen(false)}>Love Letter</Link></li>
+            <li><Link href="/blind-tarot-reading" onClick={() => setMenuOpen(false)}>Blind Reading</Link></li>
             <li><Link href="/in-depth-birth-chart" className="sn-cta" onClick={() => setMenuOpen(false)}>50% OFF — $12</Link></li>
           </ul>
         </div>

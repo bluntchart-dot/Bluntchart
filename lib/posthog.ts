@@ -25,7 +25,10 @@ type TrackingEvent =
   | "bf_bundle_click"
   | "bf_checkout_start"
   | "ye_banner_view"
-  | "ye_banner_click";
+  | "ye_banner_click"
+  | "blind_card_flipped"
+  | "blind_sealed_tapped"
+  | "blind_intention_set";
 
 type EventProperties = Record<string, string | number | boolean | null>;
 

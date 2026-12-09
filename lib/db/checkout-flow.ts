@@ -56,9 +56,11 @@ function insertLeadRow(
     {
       email,
       name: payload.name.trim(),
-      dob: payload.dob,
-      birth_time: payload.birth_time,
-      birth_place: payload.birth_place,
+      // null, not "": dob is a date column, and products like the blind
+      // tarot reading collect no birth data at all.
+      dob: payload.dob || null,
+      birth_time: payload.birth_time || null,
+      birth_place: payload.birth_place || null,
       timezone: payload.timezone?.trim() || null,
       /* NEW: store coordinates from LocationPicker */
       birth_lat: payload.birth_lat ?? null,

@@ -65,22 +65,36 @@ export interface DrawOptions {
   majorOnly?: boolean;
   allowReversed?: boolean;
   positions?: readonly string[];
+  /**
+   * Cards already chosen for the first positions (e.g. the two free cards a
+   * visitor flipped on the blind reading page). The rest are drawn from the
+   * remaining deck, so no card repeats.
+   */
+  fixed?: readonly { id: string; orientation?: "upright" | "reversed" }[];
 }
 
 export function drawCards(options: DrawOptions): DrawnCard[] {
-  const { seed, count, majorOnly = false, allowReversed = true, positions } = options;
+  const { seed, count, majorOnly = false, allowReversed = true, positions, fixed = [] } = options;
 
   const rng = mulberry32(hashString(seed));
   const sourceDeck = majorOnly ? MAJOR_ARCANA_ONLY : FULL_DECK;
-  const shuffled = shuffleDeck(sourceDeck, rng);
 
   const drawn: DrawnCard[] = [];
-  for (let i = 0; i < Math.min(count, shuffled.length); i++) {
+  const used = new Set<string>();
+  for (const f of fixed.slice(0, count)) {
+    const card = FULL_DECK.find((c) => c.id === f.id);
+    if (!card || used.has(card.id)) continue;
+    used.add(card.id);
+    drawn.push({ card, orientation: f.orientation ?? "upright", position: positions?.[drawn.length] });
+  }
+
+  const shuffled = shuffleDeck(sourceDeck.filter((c) => !used.has(c.id)), rng);
+  for (let i = 0; drawn.length < count && i < shuffled.length; i++) {
     const orientation = allowReversed && rng() < 0.3 ? "reversed" : "upright";
     drawn.push({
       card: shuffled[i],
       orientation,
-      position: positions?.[i],
+      position: positions?.[drawn.length],
     });
   }
 
